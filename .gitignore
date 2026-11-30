@@ -1,0 +1,15 @@
+# CampusFinders
+# Team 2
+#
+# This file tells Git which files and folders to ignore.
+# Never upload personal database credentials to GitHub.
+
+# Personal database configuration
+config.php
+.env
+
+# macOS system files
+.DS_Store
+
+# Windows system files
+Thumbs.db

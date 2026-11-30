@@ -1,0 +1,61 @@
+/*
+    CampusFinders
+    File: style.css
+    Branch: interface
+
+    PURPOSE:
+    Provides all shared visual styling for the website.
+
+    REQUIRED STYLING:
+    - Page layout
+    - Typography
+    - Colors
+    - Navigation bar
+    - Footer
+    - Buttons
+    - Forms
+    - Input fields
+    - Search bar
+    - Filters
+    - Item cards or listings
+    - Item details
+    - My Posts page
+    - Success and error messages
+    - Lost and Found labels
+    - Open and Resolved status labels
+    - Responsive layouts
+
+    REQUIREMENTS:
+    1. Maintain a consistent design throughout the website.
+    2. Use readable fonts and appropriate text sizes.
+    3. Maintain consistent spacing and alignment.
+    4. Clearly distinguish buttons, links, and input fields.
+    5. Make forms easy to understand and complete.
+    6. Make pages usable on desktop and mobile devices.
+    7. Provide visible hover and keyboard focus states.
+    8. Use readable color contrast.
+    9. Use text labels in addition to status colors.
+
+    SUGGESTED ORGANIZATION:
+    1. General styles
+    2. Typography
+    3. Header and navigation
+    4. Page layouts
+    5. Buttons
+    6. Forms
+    7. Item listings
+    8. Status labels
+    9. Messages
+    10. Footer
+    11. Responsive styles
+
+    IMPORTANT:
+    - Use simple CSS.
+    - Bootstrap 5 may be used for layout and UI components.
+    - Use custom CSS to establish the CampusFinders visual identity.
+    - Maintain consistent styling throughout the application.
+    - Avoid using multiple CSS frameworks together.
+    - Avoid placing CSS directly inside PHP pages.
+    - Coordinate class names with the other team members.
+    - Discuss major design changes with the team.
+*/
