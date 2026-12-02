@@ -1,5 +1,3 @@
-<?php
-
 /*
     CampusFinders
     File: logout.php
@@ -25,3 +23,47 @@
     - The user must no longer have access to protected pages
       after logging out.
 */
+
+<?php
+
+require_once "session.php";
+
+verifyToken();
+
+// Remove all session variables
+
+$_SESSION = [];
+
+// Remove the session cookie
+
+if (ini_get("session.use_cookies")) {
+
+    $params = session_get_cookie_params();
+
+    setcookie(
+        session_name(),
+        "",
+        time() - 3600,
+        $params["path"],
+        $params["domain"],
+        $params["secure"],
+        $params["httponly"]
+    );
+
+}
+
+// Destroy the authenticated session
+
+session_destroy();
+
+// Start a new anonymous session for the message
+
+session_id("");
+session_start();
+session_regenerate_id(true);
+
+$_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+
+setMessage("You have been logged out successfully.");
+
+redirect("index.php");

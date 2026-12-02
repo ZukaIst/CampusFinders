@@ -1,5 +1,3 @@
-<?php
-
 /*
     CampusFinders
     File: delete.php
@@ -29,3 +27,58 @@
       on the My Posts page.
     - This file does not need a visual interface.
 */
+
+<?php
+
+require_once "session.php";
+
+requireLogin();
+
+verifyToken();
+
+require "db.php";
+
+$id = filter_input(INPUT_POST, "id", FILTER_VALIDATE_INT);
+
+if (!$id || $id < 1) {
+
+    setMessage("Invalid report ID.", "danger");
+
+    redirect("my-posts.php");
+
+}
+
+try {
+
+    $stmt = $pdo->prepare(
+        "DELETE FROM items
+         WHERE id = ? AND user_id = ?"
+    );
+
+    $stmt->execute([
+        $id,
+        $_SESSION["user_id"]
+    ]);
+
+    if ($stmt->rowCount() > 0) {
+
+        setMessage("Your report was deleted successfully.");
+
+    } else {
+
+        setMessage(
+            "Report not found or you do not have permission to delete it.",
+            "danger"
+        );
+
+    }
+
+} catch (PDOException $e) {
+
+    error_log($e->getMessage());
+
+    setMessage("Unable to delete the report.", "danger");
+
+}
+
+redirect("my-posts.php");
