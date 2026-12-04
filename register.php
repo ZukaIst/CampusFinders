@@ -1,106 +1,80 @@
-/*
-    CampusFinders
-    File: register.php
-    Branch: authentication
-
-    PURPOSE:
-    Allows new users to create an account.
-
-    FORM FIELDS:
-    - Full name
-    - Email address
-    - Password
-    - Confirm password
-
-    REQUIREMENTS:
-    1. Display a registration form using HTML.
-    2. Submit the form using the POST method.
-    3. Connect to the database using db.php.
-    4. Check that all required fields are completed.
-    5. Validate the email address.
-    6. Check that both passwords match.
-    7. Check if the email address is already registered.
-    8. Hash the password using password_hash().
-    9. Insert the new user into the users table.
-    10. Redirect the user to login.php after registration.
-
-    IMPORTANT:
-    - Use PDO prepared statements.
-    - Never store plain-text passwords.
-    - Display understandable validation and error messages.
-    - Use header.php and footer.php.
-    - Use the shared style.css file.
-    - Include a link to login.php for existing users.
-*/
-
 <?php
 
 require_once "session.php";
-require "db.php";
+require_once "db.php";
+
+
+// Redirect users who are already logged in
 
 if (isLoggedIn()) {
+
     redirect("index.php");
+
 }
 
-$pageTitle = "Create an account";
+
+$pageTitle = "Sign up";
 
 $error = "";
 $name = "";
 $email = "";
 
+
+// Process the registration form
+
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     verifyToken();
 
+
+    // Retrieve submitted information
+
     $name = field($_POST, "name");
+
     $email = strtolower(field($_POST, "email"));
 
     $password = $_POST["password"] ?? "";
-    $confirmPassword = $_POST["confirm_password"] ?? "";
 
-    if (
-        $name === ""
-        || $email === ""
-        || !is_string($password)
-        || !is_string($confirmPassword)
-        || $password === ""
-        || $confirmPassword === ""
-    ) {
+    $confirmation = $_POST["confirm_password"] ?? "";
 
-        $error = "Please complete all fields.";
 
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    // Validate submitted information
 
-        $error = "Please enter a valid email address.";
+    if ($name === "" || $email === "") {
+
+        $error = "Please complete all required fields.";
 
     } elseif (strlen($name) > 100 || strlen($email) > 255) {
 
         $error = "Your name or email address is too long.";
 
-    } elseif (strlen($password) < 8) {
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 
-        $error = "Password must contain at least 8 characters.";
-
-    } elseif (
-        strlen($password) > 72
-        || strpos($password, "\0") !== false
-    ) {
-
-        $error = "Please choose a valid password of up to 72 bytes.";
-
-    } elseif ($password !== $confirmPassword) {
-
-        $error = "Passwords do not match.";
+        $error = "Please enter a valid email address.";
 
     } else {
 
+        $error = validatePassword($password, $confirmation);
+
+    }
+
+
+    // Create the account if validation succeeds
+
+    if ($error === "") {
+
         try {
 
+            // Check whether the email is already registered
+
             $stmt = $pdo->prepare(
+
                 "SELECT id FROM users WHERE email = ?"
+
             );
 
             $stmt->execute([$email]);
+
 
             if ($stmt->fetch()) {
 
@@ -108,24 +82,41 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             } else {
 
+                // Securely hash the password
+
                 $hashedPassword = password_hash(
+
                     $password,
+
                     PASSWORD_DEFAULT
+
                 );
 
+
+                // Insert the account into MySQL
+
                 $stmt = $pdo->prepare(
+
                     "INSERT INTO users (name, email, password)
                      VALUES (?, ?, ?)"
+
                 );
 
                 $stmt->execute([
+
                     $name,
+
                     $email,
+
                     $hashedPassword
+
                 ]);
 
+
                 setMessage(
-                    "Account created successfully. You can now log in."
+
+                    "Your account has been created! You can now log in."
+
                 );
 
                 redirect("login.php");
@@ -160,13 +151,21 @@ include "header.php";
 
     <div class="auth-card">
 
-        <span class="eyebrow">JOIN OUR COMMUNITY</span>
+        <span class="eyebrow">
+            SPARTANS HELPING SPARTANS
+        </span>
 
-        <h1>Create an account</h1>
+        <h1>Join the community.</h1>
 
         <p class="text-secondary">
-            Help yourself and other students recover missing belongings.
+
+            Create an account to find your missing belongings
+            and help fellow Spartans.
+
         </p>
+
+
+        <!-- Display validation errors -->
 
         <?php if ($error !== ""): ?>
 
@@ -176,11 +175,17 @@ include "header.php";
 
         <?php endif; ?>
 
+
+        <!-- Registration form -->
+
         <form method="POST" action="register.php">
 
             <input type="hidden"
                    name="csrf_token"
                    value="<?= escape($_SESSION["csrf_token"]) ?>">
+
+
+            <!-- Full name -->
 
             <div class="mb-3">
 
@@ -189,15 +194,19 @@ include "header.php";
                 </label>
 
                 <input type="text"
-                       class="form-control"
                        id="name"
                        name="name"
+                       class="form-control"
                        maxlength="100"
                        autocomplete="name"
+                       placeholder="Enter your full name"
                        value="<?= escape($name) ?>"
                        required>
 
             </div>
+
+
+            <!-- Email address -->
 
             <div class="mb-3">
 
@@ -206,15 +215,19 @@ include "header.php";
                 </label>
 
                 <input type="email"
-                       class="form-control"
                        id="email"
                        name="email"
+                       class="form-control"
                        maxlength="255"
                        autocomplete="email"
+                       placeholder="Enter your email"
                        value="<?= escape($email) ?>"
                        required>
 
             </div>
+
+
+            <!-- Password -->
 
             <div class="mb-3">
 
@@ -222,14 +235,29 @@ include "header.php";
                     Password
                 </label>
 
-                <input type="password"
-                       class="form-control"
-                       id="password"
-                       name="password"
-                       minlength="8"
-                       maxlength="72"
-                       autocomplete="new-password"
-                       required>
+                <div class="input-group">
+
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           class="form-control"
+                           minlength="8"
+                           maxlength="72"
+                           autocomplete="new-password"
+                           placeholder="Create a password"
+                           required>
+
+                    <button type="button"
+                            class="btn btn-outline-secondary password-toggle"
+                            data-target="password"
+                            aria-controls="password"
+                            aria-pressed="false">
+
+                        Show
+
+                    </button>
+
+                </div>
 
                 <div class="form-text">
                     Use at least 8 characters.
@@ -237,30 +265,50 @@ include "header.php";
 
             </div>
 
+
+            <!-- Password confirmation -->
+
             <div class="mb-4">
 
                 <label for="confirm_password" class="form-label">
                     Confirm password
                 </label>
 
-                <input type="password"
-                       class="form-control"
-                       id="confirm_password"
-                       name="confirm_password"
-                       maxlength="72"
-                       autocomplete="new-password"
-                       required>
+                <div class="input-group">
+
+                    <input type="password"
+                           id="confirm_password"
+                           name="confirm_password"
+                           class="form-control"
+                           maxlength="72"
+                           autocomplete="new-password"
+                           placeholder="Re-enter your password"
+                           required>
+
+                    <button type="button"
+                            class="btn btn-outline-secondary password-toggle"
+                            data-target="confirm_password"
+                            aria-controls="confirm_password"
+                            aria-pressed="false">
+
+                        Show
+
+                    </button>
+
+                </div>
 
             </div>
+
 
             <button type="submit"
                     class="btn btn-primary w-100">
 
-                Create account
+                Sign up
 
             </button>
 
         </form>
+
 
         <p class="text-center mt-4 mb-0">
 

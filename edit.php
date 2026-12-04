@@ -1,109 +1,110 @@
-/*
-    CampusFinders
-    File: edit.php
-    Branch: reports
-
-    PURPOSE:
-    Allows users to edit their own existing item reports.
-
-    EXPECTED URL:
-    edit.php?id=ITEM_ID
-
-    REQUIREMENTS:
-    1. Start or resume a PHP session.
-    2. Check if the user is logged in.
-    3. Retrieve and validate the item ID from the URL.
-    4. Connect to the database using db.php.
-    5. Retrieve the selected report.
-    6. Verify that the report belongs to the current user.
-    7. Display a form containing the existing report information.
-    8. Allow the user to update the information.
-    9. Submit the updated information using POST.
-    10. Validate the submitted fields and security token.
-    11. Update the corresponding database record.
-    12. Redirect the user to my-posts.php.
-
-    EDITABLE FIELDS:
-    - Item name
-    - Description
-    - Report type
-    - Category
-    - Location
-    - Date lost or found
-    - Contact information
-
-    IMPORTANT:
-    - Users must only be able to edit their own reports.
-    - Check report ownership when displaying AND updating it.
-    - Use PDO prepared statements.
-    - Do not allow the user to change the report owner.
-    - Handle missing or invalid report IDs.
-    - Provide a Cancel option.
-    - Use header.php and footer.php.
-    - Use the shared style.css file.
-*/
-
 <?php
 
 require_once "session.php";
 
 requireLogin();
 
-require "db.php";
+require_once "db.php";
 
-$pageTitle = "Edit report";
+
+$pageTitle = "Edit post";
+
 $buttonText = "Save changes";
 
 $error = "";
 
+
+// Retrieve and validate the item ID
+
 $id = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
+
 
 if (!$id || $id < 1) {
 
-    setMessage("Invalid report ID.", "danger");
+    setMessage("Invalid post ID.", "danger");
 
     redirect("my-posts.php");
 
 }
 
-$stmt = $pdo->prepare(
-    "SELECT * FROM items
-     WHERE id = ? AND user_id = ?"
-);
 
-$stmt->execute([
-    $id,
-    $_SESSION["user_id"]
-]);
+// Retrieve the post and verify ownership
 
-$item = $stmt->fetch();
+try {
+
+    $stmt = $pdo->prepare(
+
+        "SELECT * FROM items
+         WHERE id = ?
+         AND user_id = ?"
+
+    );
+
+    $stmt->execute([
+
+        $id,
+
+        $_SESSION["user_id"]
+
+    ]);
+
+    $item = $stmt->fetch();
+
+} catch (PDOException $e) {
+
+    error_log($e->getMessage());
+
+    setMessage("Unable to load your post.", "danger");
+
+    redirect("my-posts.php");
+
+}
+
 
 if (!$item) {
 
     setMessage(
-        "Report not found or you do not have permission to edit it.",
+
+        "Post not found or you do not have permission to edit it.",
+
         "danger"
+
     );
 
     redirect("my-posts.php");
 
 }
 
+
+// Process submitted changes
+
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     verifyToken();
 
+
+    // List the fields that can be edited
+
     $fields = [
+
         "name",
+
         "description",
+
         "type",
+
         "category",
+
         "location",
+
         "item_date",
+
         "contact_info"
+
     ];
 
     $updatedItem = [];
+
 
     foreach ($fields as $key) {
 
@@ -111,15 +112,22 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     }
 
-    $error = validateReport($updatedItem);
+
+    // Validate the updated values
+
+    $error = validatePost($updatedItem);
 
     $item = array_merge($item, $updatedItem);
+
 
     if ($error === "") {
 
         try {
 
+            // Update the item only if the current user owns it
+
             $stmt = $pdo->prepare(
+
                 "UPDATE items SET
                     name = ?,
                     description = ?,
@@ -128,22 +136,72 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     location = ?,
                     item_date = ?,
                     contact_info = ?
-                 WHERE id = ? AND user_id = ?"
+                 WHERE id = ?
+                 AND user_id = ?"
+
             );
 
             $stmt->execute([
+
                 $item["name"],
+
                 $item["description"],
+
                 $item["type"],
+
                 $item["category"],
+
                 $item["location"],
+
                 $item["item_date"],
+
                 $item["contact_info"],
+
                 $id,
+
                 $_SESSION["user_id"]
+
             ]);
 
-            setMessage("Your report was updated successfully.");
+
+            // Verify that the post still exists
+            // Zero affected rows may mean no values changed
+
+            if ($stmt->rowCount() === 0) {
+
+                $check = $pdo->prepare(
+
+                    "SELECT id FROM items
+                     WHERE id = ? AND user_id = ?"
+
+                );
+
+                $check->execute([
+
+                    $id,
+
+                    $_SESSION["user_id"]
+
+                ]);
+
+                if (!$check->fetch()) {
+
+                    setMessage(
+
+                        "This post is no longer available.",
+
+                        "danger"
+
+                    );
+
+                    redirect("my-posts.php");
+
+                }
+
+            }
+
+
+            setMessage("Your changes have been saved.");
 
             redirect("my-posts.php");
 
@@ -151,7 +209,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             error_log($e->getMessage());
 
-            $error = "Unable to update your report. Please try again.";
+            $error = "Unable to save your changes. Please try again.";
 
         }
 
@@ -169,15 +227,16 @@ include "header.php";
 
         <div class="page-heading">
 
-            <span class="eyebrow">MANAGE YOUR REPORT</span>
+            <span class="eyebrow">MY POSTS</span>
 
-            <h1>Edit report</h1>
+            <h1>Edit post</h1>
 
             <p class="text-secondary">
-                Update the information associated with your item.
+                Update your item's information.
             </p>
 
         </div>
+
 
         <?php if ($error !== ""): ?>
 
@@ -187,7 +246,10 @@ include "header.php";
 
         <?php endif; ?>
 
-        <?php include "item-form.php"; ?>
+
+        <!-- Reuse the form with existing item information -->
+
+        <?php include "post-form.php"; ?>
 
     </div>
 

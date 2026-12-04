@@ -1,97 +1,108 @@
-/*
-    CampusFinders
-    File: login.php
-    Branch: authentication
-
-    PURPOSE:
-    Allows registered users to sign into their accounts.
-
-    FORM FIELDS:
-    - Email address
-    - Password
-
-    REQUIREMENTS:
-    1. Start or resume a PHP session.
-    2. Display a login form using HTML.
-    3. Submit the form using the POST method.
-    4. Connect to the database using db.php.
-    5. Check that both fields are completed.
-    6. Find the user by their email address.
-    7. Verify the password using password_verify().
-    8. Regenerate the session ID after successful login.
-    9. Store the user's information in the session.
-    10. Redirect the user to index.php after successful login.
-
-    SESSION VARIABLES:
-    $_SESSION["user_id"]
-    $_SESSION["user_name"]
-
-    IMPORTANT:
-    - Use PDO prepared statements.
-    - Never store the user's password in the session.
-    - Display an error if the email or password is incorrect.
-    - Use header.php and footer.php.
-    - Use the shared style.css file.
-    - Include a link to register.php for new users.
-    - Start sessions and perform redirects before HTML output.
-*/
-
 <?php
 
 require_once "session.php";
-require "db.php";
+require_once "db.php";
+
 
 if (isLoggedIn()) {
+
     redirect("index.php");
+
 }
+
 
 $pageTitle = "Log in";
 
 $error = "";
 $email = "";
 
+
+// Process submitted credentials
+
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     verifyToken();
 
     $email = strtolower(field($_POST, "email"));
+
     $password = $_POST["password"] ?? "";
 
+
+    // Validate the submitted fields
+
     if (
+
         $email === ""
+
         || !is_string($password)
+
         || $password === ""
+
     ) {
 
         $error = "Please enter your email and password.";
+
+    } elseif (
+
+        strlen($email) > 255
+
+        || strlen($password) > 72
+
+        || strpos($password, "\0") !== false
+
+    ) {
+
+        $error = "Invalid email or password.";
 
     } else {
 
         try {
 
+            // Retrieve the user's account
+
             $stmt = $pdo->prepare(
-                "SELECT id, name, password
+
+                "SELECT id, name, password, session_version
                  FROM users
                  WHERE email = ?"
+
             );
 
             $stmt->execute([$email]);
 
             $user = $stmt->fetch();
 
+
+            // Verify the submitted password
+
             if (
+
                 $user
+
                 && password_verify($password, $user["password"])
+
             ) {
+
+                // Establish an authenticated session
 
                 session_regenerate_id(true);
 
                 $_SESSION["user_id"] = $user["id"];
+
                 $_SESSION["user_name"] = $user["name"];
 
-                $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+                $_SESSION["session_version"] =
+                    (int) $user["session_version"];
 
-                setMessage("Welcome back, " . $user["name"] . "!");
+                $_SESSION["csrf_token"] =
+                    bin2hex(random_bytes(32));
+
+
+                setMessage(
+
+                    "Welcome back, " . $user["name"] . "!"
+
+                );
 
                 redirect("index.php");
 
@@ -126,8 +137,9 @@ include "header.php";
         <h1>Welcome back.</h1>
 
         <p class="text-secondary">
-            Log in to report items and manage your posts.
+            Log in to connect with fellow Spartans.
         </p>
+
 
         <?php if ($error !== ""): ?>
 
@@ -137,11 +149,17 @@ include "header.php";
 
         <?php endif; ?>
 
+
+        <!-- Login form -->
+
         <form method="POST" action="login.php">
 
             <input type="hidden"
                    name="csrf_token"
                    value="<?= escape($_SESSION["csrf_token"]) ?>">
+
+
+            <!-- Email address -->
 
             <div class="mb-3">
 
@@ -153,27 +171,56 @@ include "header.php";
                        id="email"
                        name="email"
                        class="form-control"
-                       autocomplete="email"
                        maxlength="255"
+                       autocomplete="email"
+                       placeholder="Enter your email"
                        value="<?= escape($email) ?>"
                        required>
 
             </div>
 
+
+            <!-- Password and recovery link -->
+
             <div class="mb-4">
 
-                <label for="password" class="form-label">
-                    Password
-                </label>
+                <div class="d-flex justify-content-between
+                            align-items-center">
 
-                <input type="password"
-                       id="password"
-                       name="password"
-                       class="form-control"
-                       autocomplete="current-password"
-                       required>
+                    <label for="password" class="form-label">
+                        Password
+                    </label>
+
+                    <a href="forgot-password.php" class="small">
+                        Forgot password?
+                    </a>
+
+                </div>
+
+                <div class="input-group">
+
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           class="form-control"
+                           autocomplete="current-password"
+                           placeholder="Enter your password"
+                           required>
+
+                    <button type="button"
+                            class="btn btn-outline-secondary password-toggle"
+                            data-target="password"
+                            aria-controls="password"
+                            aria-pressed="false">
+
+                        Show
+
+                    </button>
+
+                </div>
 
             </div>
+
 
             <button class="btn btn-primary w-100"
                     type="submit">
@@ -184,11 +231,12 @@ include "header.php";
 
         </form>
 
+
         <p class="text-center mt-4 mb-0">
 
-            Don't have an account?
+            New to CampusFinders?
 
-            <a href="register.php">Create an account</a>
+            <a href="register.php">Sign up</a>
 
         </p>
 

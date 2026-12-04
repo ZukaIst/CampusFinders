@@ -1,61 +1,1237 @@
-/*
-    CampusFinders
-    File: style.css
-    Branch: interface
 
-    PURPOSE:
-    Provides all shared visual styling for the website.
+/* ========================================
+   1. Colors and general styling
+   ======================================== */
 
-    REQUIRED STYLING:
-    - Page layout
-    - Typography
-    - Colors
-    - Navigation bar
-    - Footer
-    - Buttons
-    - Forms
-    - Input fields
-    - Search bar
-    - Filters
-    - Item cards or listings
-    - Item details
-    - My Posts page
-    - Success and error messages
-    - Lost and Found labels
-    - Open and Resolved status labels
-    - Responsive layouts
+:root {
 
-    REQUIREMENTS:
-    1. Maintain a consistent design throughout the website.
-    2. Use readable fonts and appropriate text sizes.
-    3. Maintain consistent spacing and alignment.
-    4. Clearly distinguish buttons, links, and input fields.
-    5. Make forms easy to understand and complete.
-    6. Make pages usable on desktop and mobile devices.
-    7. Provide visible hover and keyboard focus states.
-    8. Use readable color contrast.
-    9. Use text labels in addition to status colors.
+    --primary: #0055A2;
+    --primary-dark: #003B73;
 
-    SUGGESTED ORGANIZATION:
-    1. General styles
-    2. Typography
-    3. Header and navigation
-    4. Page layouts
-    5. Buttons
-    6. Forms
-    7. Item listings
-    8. Status labels
-    9. Messages
-    10. Footer
-    11. Responsive styles
+    --gold: #E5A823;
+    --gold-light: #FFF5DB;
 
-    IMPORTANT:
-    - Use simple CSS.
-    - Bootstrap 5 may be used for layout and UI components.
-    - Use custom CSS to establish the CampusFinders visual identity.
-    - Maintain consistent styling throughout the application.
-    - Avoid using multiple CSS frameworks together.
-    - Avoid placing CSS directly inside PHP pages.
-    - Coordinate class names with the other team members.
-    - Discuss major design changes with the team.
-*/
+    --light-blue: #EDF4FA;
+
+    --heading: #182230;
+    --text: #53565A;
+    --muted: #667085;
+
+    --background: #F7F8FA;
+    --white: #FFFFFF;
+
+    --border: #DFE4EB;
+
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+
+    margin: 0;
+    min-height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+
+    background: var(--background);
+    color: var(--text);
+
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+
+}
+
+main {
+    flex: 1;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+
+    color: var(--heading);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+
+}
+
+h1 {
+    font-size: clamp(2rem, 4vw, 3rem);
+}
+
+a {
+
+    color: var(--primary);
+    text-underline-offset: 3px;
+
+}
+
+a:hover {
+    color: var(--primary-dark);
+}
+
+img {
+    max-width: 100%;
+}
+
+a:focus-visible,
+button:focus-visible {
+
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
+
+}
+
+
+/* ========================================
+   2. Header and navigation
+   ======================================== */
+
+.site-header {
+
+    background: var(--white);
+
+    border-top: 5px solid var(--gold);
+    border-bottom: 1px solid var(--border);
+
+}
+
+.navbar {
+    min-height: 84px;
+}
+
+.navbar-brand {
+
+    display: flex;
+    align-items: center;
+
+    gap: 14px;
+
+    color: var(--primary);
+    margin-right: 24px;
+
+}
+
+.university-logo {
+
+    width: 65px;
+    max-height: 55px;
+
+    object-fit: contain;
+
+}
+
+.brand-name {
+
+    display: flex;
+    flex-direction: column;
+
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.2;
+
+    letter-spacing: -0.8px;
+
+}
+
+.brand-name small {
+
+    color: var(--text);
+
+    font-size: 11px;
+    font-weight: 400;
+
+    letter-spacing: 0;
+
+    margin-top: 4px;
+
+}
+
+.nav-link {
+
+    color: var(--text);
+
+    font-size: 14px;
+    font-weight: 500;
+
+}
+
+.nav-link:hover {
+    color: var(--primary);
+}
+
+
+/* ========================================
+   3. Account dropdown
+   ======================================== */
+
+.account-button {
+
+    display: inline-flex;
+    align-items: center;
+
+    gap: 9px;
+
+    color: var(--primary);
+
+    border: 1px solid var(--border);
+    background: var(--white);
+
+    max-width: 250px;
+
+}
+
+.account-button:hover {
+
+    background: var(--light-blue);
+    color: var(--primary-dark);
+
+}
+
+.account-name {
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+}
+
+.nav-avatar {
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 30px;
+    height: 30px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    background: var(--light-blue);
+    color: var(--primary);
+
+}
+
+.dropdown-menu {
+
+    border-color: var(--border);
+    border-radius: 10px;
+
+    padding: 7px;
+
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+
+}
+
+.dropdown-item {
+
+    padding: 10px 14px;
+    border-radius: 6px;
+
+    font-size: 14px;
+
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+
+    background: var(--light-blue);
+
+}
+
+
+/* ========================================
+   4. Buttons
+   ======================================== */
+
+.btn {
+
+    border-radius: 8px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    padding: 11px 18px;
+
+}
+
+.btn-primary {
+
+    --bs-btn-bg: var(--primary);
+    --bs-btn-border-color: var(--primary);
+
+    --bs-btn-hover-bg: var(--primary-dark);
+    --bs-btn-hover-border-color: var(--primary-dark);
+
+    --bs-btn-active-bg: var(--primary-dark);
+    --bs-btn-active-border-color: var(--primary-dark);
+
+}
+
+.btn-gold {
+
+    --bs-btn-color: var(--heading);
+
+    --bs-btn-bg: var(--gold);
+    --bs-btn-border-color: var(--gold);
+
+    --bs-btn-hover-color: var(--heading);
+    --bs-btn-hover-bg: #F0BC45;
+    --bs-btn-hover-border-color: #F0BC45;
+
+    --bs-btn-active-color: var(--heading);
+    --bs-btn-active-bg: #D99B15;
+    --bs-btn-active-border-color: #D99B15;
+
+}
+
+.btn-outline-secondary {
+
+    --bs-btn-color: var(--text);
+    --bs-btn-border-color: #8793A3;
+
+    --bs-btn-hover-color: var(--heading);
+    --bs-btn-hover-bg: #EEF2F6;
+    --bs-btn-hover-border-color: #8793A3;
+
+}
+
+.btn-sm {
+
+    padding: 7px 12px;
+
+    font-size: 13px;
+
+}
+
+
+/* ========================================
+   5. Homepage hero
+   ======================================== */
+
+.hero {
+
+    background: var(--primary);
+
+    padding: 76px 0;
+
+    border-bottom: 5px solid var(--gold);
+
+}
+
+.hero-content {
+    max-width: 760px;
+}
+
+.eyebrow {
+
+    display: block;
+
+    color: var(--primary);
+
+    font-size: 11px;
+    font-weight: 700;
+
+    letter-spacing: 1.8px;
+
+    margin-bottom: 14px;
+
+}
+
+.hero .eyebrow {
+    color: #FFE3A0;
+}
+
+.hero h1 {
+
+    color: var(--white);
+
+    font-size: clamp(2.8rem, 6vw, 4.5rem);
+    line-height: 1.1;
+
+    letter-spacing: -2px;
+
+    margin-bottom: 24px;
+
+}
+
+.hero h1 span {
+    color: var(--gold);
+}
+
+.hero-description {
+
+    max-width: 530px;
+
+    font-size: 18px;
+
+    color: var(--white);
+
+    margin-bottom: 30px;
+
+}
+
+.hero a:focus-visible {
+    outline-color: var(--gold);
+}
+
+
+/* ========================================
+   6. Search and filters
+   ======================================== */
+
+.section-heading {
+    margin-bottom: 25px;
+}
+
+.section-heading h2 {
+
+    color: var(--primary);
+
+    font-size: 30px;
+
+}
+
+.search-panel {
+
+    background: var(--white);
+
+    padding: 24px;
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+}
+
+#browse {
+    scroll-margin-top: 20px;
+}
+
+
+/* ========================================
+   7. Forms and input fields
+   ======================================== */
+
+.form-label {
+
+    color: var(--heading);
+
+    font-size: 14px;
+    font-weight: 600;
+
+    margin-bottom: 7px;
+
+}
+
+.form-control,
+.form-select {
+
+    min-height: 46px;
+
+    border-color: #8793A3;
+    border-radius: 8px;
+
+    font-size: 14px;
+
+    color: var(--heading);
+
+    padding: 10px 13px;
+
+}
+
+.form-control:focus,
+.form-select:focus {
+
+    border-color: var(--primary);
+
+    box-shadow: 0 0 0 3px rgba(0, 85, 162, 0.15);
+
+}
+
+.form-text {
+
+    color: var(--muted);
+
+    font-size: 12px;
+
+}
+
+textarea.form-control {
+    resize: vertical;
+}
+
+.input-group .form-control {
+    min-width: 0;
+}
+
+.password-toggle {
+
+    min-width: 65px;
+
+    font-size: 13px;
+
+}
+
+
+/* ========================================
+   8. Lost and Found selection
+   ======================================== */
+
+.type-options {
+
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 12px;
+
+}
+
+.type-option {
+
+    display: flex;
+    align-items: flex-start;
+
+    gap: 10px;
+
+    padding: 18px;
+
+    border: 1px solid #8793A3;
+    border-radius: 10px;
+
+    cursor: pointer;
+
+    background: var(--white);
+
+}
+
+.type-option:hover {
+    border-color: var(--primary);
+}
+
+.type-option:has(input:checked) {
+
+    background: var(--light-blue);
+
+    border-color: var(--primary);
+
+    box-shadow: inset 0 0 0 1px var(--primary);
+
+}
+
+.type-option:focus-within {
+
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+
+}
+
+.type-option input {
+
+    accent-color: var(--primary);
+
+    margin-top: 6px;
+
+    flex-shrink: 0;
+
+}
+
+.type-option strong {
+
+    display: block;
+
+    color: var(--heading);
+
+    font-size: 15px;
+
+}
+
+.type-option small {
+
+    display: block;
+
+    font-size: 12px;
+
+    color: var(--muted);
+
+    margin-top: 4px;
+
+}
+
+
+/* ========================================
+   9. Authentication pages
+   ======================================== */
+
+.auth-card {
+
+    max-width: 480px;
+
+    margin: 20px auto;
+
+    padding: 36px;
+
+    background: var(--white);
+
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--gold);
+    border-radius: 12px;
+
+}
+
+.auth-card h1 {
+
+    color: var(--primary);
+
+    font-size: 32px;
+
+    margin-bottom: 12px;
+
+}
+
+.auth-card > p {
+
+    margin-bottom: 25px;
+
+}
+
+
+/* ========================================
+   10. Shared page layouts
+   ======================================== */
+
+.form-page {
+
+    max-width: 760px;
+
+    margin: 0 auto;
+
+}
+
+.details-page {
+
+    max-width: 850px;
+
+    margin: 0 auto;
+
+}
+
+.page-heading {
+    margin-bottom: 25px;
+}
+
+.page-heading h1 {
+    color: var(--primary);
+}
+
+.content-card {
+
+    padding: 32px;
+
+    background: var(--white);
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    overflow-wrap: anywhere;
+
+}
+
+
+/* ========================================
+   11. Account and profile settings
+   ======================================== */
+
+.profile-page {
+
+    max-width: 760px;
+
+    margin: 0 auto;
+
+}
+
+.profile-card {
+
+    background: var(--white);
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    padding: 30px;
+
+    overflow-wrap: anywhere;
+
+}
+
+.profile-card h2 {
+
+    color: var(--primary);
+
+    font-size: 21px;
+
+    margin-bottom: 10px;
+
+}
+
+.profile-summary {
+
+    display: flex;
+    align-items: center;
+
+    gap: 22px;
+
+}
+
+.profile-avatar {
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 76px;
+    height: 76px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    background: var(--light-blue);
+
+    color: var(--primary);
+
+    border: 3px solid var(--gold);
+
+}
+
+.profile-summary h2 {
+
+    color: var(--heading);
+
+    margin-bottom: 4px;
+
+}
+
+.profile-card input[readonly] {
+
+    background: var(--background);
+
+    color: var(--muted);
+
+}
+
+.password-notice {
+
+    background: var(--light-blue);
+
+    border-left: 4px solid var(--primary);
+
+    padding: 16px;
+
+    margin-bottom: 24px;
+
+    border-radius: 6px;
+
+    font-size: 14px;
+
+}
+
+.password-notice strong {
+    color: var(--primary);
+}
+
+
+/* ========================================
+   12. Item cards
+   ======================================== */
+
+.item-card {
+
+    display: flex;
+    flex-direction: column;
+
+    height: 100%;
+
+    background: var(--white);
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    padding: 22px;
+
+    overflow-wrap: anywhere;
+
+}
+
+.item-card:hover {
+    border-color: var(--primary);
+}
+
+.item-category {
+
+    font-size: 12px;
+
+    color: var(--muted);
+
+    margin-bottom: 5px;
+
+}
+
+.item-title {
+
+    font-size: 21px;
+
+    margin-bottom: 12px;
+
+}
+
+.item-title a {
+
+    color: var(--heading);
+
+    text-decoration: none;
+
+}
+
+.item-title a:hover {
+
+    color: var(--primary);
+
+    text-decoration: underline;
+
+}
+
+.item-description {
+
+    color: var(--text);
+
+    font-size: 14px;
+
+    line-height: 1.6;
+
+    display: -webkit-box;
+
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+
+    -webkit-box-orient: vertical;
+
+    overflow: hidden;
+
+}
+
+.item-meta {
+
+    font-size: 13px;
+
+    color: var(--muted);
+
+    margin-top: auto;
+
+}
+
+.item-meta p {
+    margin-bottom: 5px;
+}
+
+.card-bottom {
+
+    display: flex;
+    flex-wrap: wrap;
+
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 12px;
+
+    border-top: 1px solid var(--border);
+
+    padding-top: 16px;
+
+    margin-top: 18px;
+
+}
+
+.details-link {
+
+    font-size: 14px;
+    font-weight: 600;
+
+    text-decoration: none;
+
+}
+
+.details-link:hover {
+    text-decoration: underline;
+}
+
+.card-actions {
+
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 8px;
+
+    border-top: 1px solid var(--border);
+
+    padding-top: 16px;
+
+    margin-top: 18px;
+
+}
+
+.card-actions form {
+    margin: 0;
+}
+
+
+/* ========================================
+   13. Item types and statuses
+   ======================================== */
+
+.item-type,
+.status-label {
+
+    display: inline-block;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    padding: 4px 10px;
+
+    border-radius: 6px;
+
+}
+
+.item-type.lost {
+
+    background: var(--gold-light);
+
+    color: #805000;
+
+}
+
+.item-type.found {
+
+    background: #DCFCE7;
+
+    color: #166534;
+
+}
+
+.status-label.open {
+
+    background: #EDF2F7;
+
+    color: #475467;
+
+}
+
+.status-label.resolved {
+
+    background: var(--light-blue);
+
+    color: var(--primary);
+
+}
+
+
+/* ========================================
+   14. Item details page
+   ======================================== */
+
+.detail-label {
+
+    font-size: 12px;
+    font-weight: 600;
+
+    color: var(--muted);
+
+}
+
+.full-description {
+
+    line-height: 1.8;
+
+    overflow-wrap: anywhere;
+
+}
+
+.contact-panel {
+
+    margin-top: 28px;
+
+    padding: 22px;
+
+    background: var(--light-blue);
+
+    border-left: 4px solid var(--primary);
+
+    border-radius: 8px;
+
+    overflow-wrap: anywhere;
+
+}
+
+.contact-panel h2 {
+    color: var(--primary);
+}
+
+.contact-panel p {
+    font-size: 14px;
+}
+
+.contact-panel a {
+    font-weight: 600;
+}
+
+
+/* ========================================
+   15. Empty states and messages
+   ======================================== */
+
+.empty-state {
+
+    text-align: center;
+
+    padding: 50px 24px;
+
+    background: var(--white);
+
+    border: 1px dashed #8793A3;
+    border-radius: 12px;
+
+}
+
+.empty-state h2 {
+    font-size: 24px;
+}
+
+.empty-state p {
+    color: var(--muted);
+}
+
+.alert {
+
+    font-size: 14px;
+
+    border-radius: 8px;
+
+}
+
+
+/* ========================================
+   16. Footer
+   ======================================== */
+
+.site-footer {
+
+    margin-top: 40px;
+
+    padding: 32px 0;
+
+    background: var(--primary);
+
+    border-top: 5px solid var(--gold);
+
+    font-size: 13px;
+
+    color: var(--white);
+
+}
+
+.footer-content {
+
+    display: flex;
+
+    justify-content: space-between;
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 24px;
+
+}
+
+.site-footer strong {
+
+    color: var(--white);
+
+    font-size: 20px;
+
+}
+
+.footer-credit {
+    text-align: right;
+}
+
+.footer-credit small {
+    color: #DFEBF6;
+}
+
+
+/* ========================================
+   17. Tablet layout
+   ======================================== */
+
+@media (max-width: 991px) {
+
+    .navbar-collapse {
+
+        padding: 16px 0;
+
+    }
+
+    .navbar-nav {
+
+        gap: 8px;
+
+    }
+
+    .hero {
+
+        padding: 48px 0;
+
+    }
+
+}
+
+
+/* ========================================
+   18. Mobile layout
+   ======================================== */
+
+@media (max-width: 576px) {
+
+    .navbar-brand {
+
+        gap: 10px;
+
+        margin-right: 0;
+
+    }
+
+    .university-logo {
+
+        width: 40px;
+
+    }
+
+    .brand-name {
+
+        font-size: clamp(16px, 5vw, 19px);
+
+    }
+
+    .brand-name small {
+
+        font-size: 10px;
+
+    }
+
+    .navbar-toggler {
+
+        padding: 5px 8px;
+
+    }
+
+    .hero h1 {
+
+        font-size: clamp(2.2rem, 10vw, 2.8rem);
+
+    }
+
+    .hero-description {
+
+        font-size: 16px;
+
+    }
+
+    .auth-card,
+    .content-card,
+    .search-panel,
+    .profile-card {
+
+        padding: 22px;
+
+    }
+
+    .auth-card {
+
+        margin: 0;
+
+    }
+
+    .type-options {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    .profile-avatar {
+
+        width: 58px;
+
+        height: 58px;
+
+    }
+
+    .profile-summary {
+
+        gap: 15px;
+
+    }
+
+    .profile-summary h2 {
+
+        font-size: 18px;
+
+    }
+
+    .account-button {
+
+        max-width: 100%;
+
+    }
+
+    .footer-content {
+
+        flex-direction: column;
+
+        align-items: flex-start;
+
+    }
+
+    .footer-credit {
+
+        text-align: left;
+
+    }
+
+}
+
+
+/* ========================================
+   19. Accessibility preferences
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+
+        scroll-behavior: auto;
+
+    }
+
+}

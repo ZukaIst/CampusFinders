@@ -1,56 +1,68 @@
 <?php
-/*
-    CampusFinders
-    File: db.php
-    Branch: main
 
-    PURPOSE:
-    Establishes a connection between PHP and the MySQL database.
-
-    REQUIREMENTS:
-    - Load the database credentials from config.php.
-    - Connect to MySQL using PDO.
-    - Store the database connection in a variable named $pdo.
-    - Use UTF-8 character encoding.
-    - Handle database connection errors.
-
-    IMPORTANT:
-    - All PHP files that access the database should use this file.
-    - Do not create separate database connections in other files.
-    - Do not place database credentials directly in this file.
-    - Use PDO prepared statements when executing SQL queries.
-    - Do not display sensitive database error information to users.
-*/
-
-// CampusFinders
-// Shared database connection
+// Load private database configuration
 
 require __DIR__ . "/config.php";
+
+
+// Establish the database connection
 
 try {
 
     $pdo = new PDO(
+
         "mysql:host=$host;dbname=$dbname;charset=utf8mb4",
+
         $username,
+
         $password
+
     );
 
+
+    // Enable database exceptions
+
     $pdo->setAttribute(
+
         PDO::ATTR_ERRMODE,
+
         PDO::ERRMODE_EXCEPTION
+
     );
 
+
+    // Return query results as associative arrays
+
     $pdo->setAttribute(
+
         PDO::ATTR_DEFAULT_FETCH_MODE,
+
         PDO::FETCH_ASSOC
+
+    );
+
+
+    // Use native prepared statements
+
+    $pdo->setAttribute(
+
+        PDO::ATTR_EMULATE_PREPARES,
+
+        false
+
     );
 
 } catch (PDOException $e) {
 
+    // Record technical errors privately
+
     error_log($e->getMessage());
+
+
+    // Display a general error to the visitor
 
     http_response_code(500);
 
-    die("Database connection failed.");
+    exit("Unable to connect to the database.");
 
 }

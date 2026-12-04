@@ -1,7 +1,14 @@
 <?php
 
-// Shared form for creating and editing reports.
-// The parent page supplies $item and $buttonText.
+// Prevent direct access to this shared component
+
+if (!isset($item, $buttonText, $categories)) {
+
+    http_response_code(404);
+
+    exit("Page not found.");
+
+}
 
 ?>
 
@@ -11,52 +18,59 @@
            name="csrf_token"
            value="<?= escape($_SESSION["csrf_token"]) ?>">
 
-    <div class="mb-4">
 
-        <fieldset>
+    <!-- Lost or found selection -->
 
-            <legend class="form-label">
-                Report type
-            </legend>
+    <fieldset class="mb-4">
 
-            <div class="d-flex gap-4">
+        <legend class="form-label">
+            Did you lose or find something?
+        </legend>
 
-                <div class="form-check">
+        <div class="type-options">
 
-                    <input type="radio"
-                           class="form-check-input"
-                           id="lost"
-                           name="type"
-                           value="lost"
-                           <?= $item["type"] === "lost" ? "checked" : "" ?>
-                           required>
+            <label class="type-option">
 
-                    <label class="form-check-label" for="lost">
-                        I lost something
-                    </label>
+                <input type="radio"
+                       name="type"
+                       value="lost"
+                       <?= $item["type"] === "lost" ? "checked" : "" ?>
+                       required>
 
-                </div>
+                <span>
 
-                <div class="form-check">
+                    <strong>I lost something</strong>
 
-                    <input type="radio"
-                           class="form-check-input"
-                           id="found"
-                           name="type"
-                           value="found"
-                           <?= $item["type"] === "found" ? "checked" : "" ?>>
+                    <small>I'm looking for my belongings.</small>
 
-                    <label class="form-check-label" for="found">
-                        I found something
-                    </label>
+                </span>
 
-                </div>
+            </label>
 
-            </div>
+            <label class="type-option">
 
-        </fieldset>
+                <input type="radio"
+                       name="type"
+                       value="found"
+                       <?= $item["type"] === "found" ? "checked" : "" ?>
+                       required>
 
-    </div>
+                <span>
+
+                    <strong>I found something</strong>
+
+                    <small>I want to help find its owner.</small>
+
+                </span>
+
+            </label>
+
+        </div>
+
+    </fieldset>
+
+
+    <!-- Item name -->
 
     <div class="mb-3">
 
@@ -75,7 +89,10 @@
 
     </div>
 
+
     <div class="row">
+
+        <!-- Category selection -->
 
         <div class="col-md-6 mb-3">
 
@@ -92,8 +109,7 @@
 
                 <?php foreach ($categories as $category): ?>
 
-                    <option
-                        value="<?= escape($category) ?>"
+                    <option value="<?= escape($category) ?>"
                         <?= $item["category"] === $category
                             ? "selected" : "" ?>>
 
@@ -106,6 +122,9 @@
             </select>
 
         </div>
+
+
+        <!-- Date selection -->
 
         <div class="col-md-6 mb-3">
 
@@ -125,6 +144,9 @@
 
     </div>
 
+
+    <!-- Location -->
+
     <div class="mb-3">
 
         <label for="location" class="form-label">
@@ -136,16 +158,19 @@
                name="location"
                class="form-control"
                maxlength="150"
-               placeholder="e.g. Library entrance"
+               placeholder="e.g. King Library, second floor"
                value="<?= escape($item["location"]) ?>"
                required>
 
     </div>
 
+
+    <!-- Description -->
+
     <div class="mb-3">
 
         <label for="description" class="form-label">
-            Description
+            Tell us about the item
         </label>
 
         <textarea id="description"
@@ -153,15 +178,18 @@
                   class="form-control"
                   rows="5"
                   maxlength="5000"
-                  placeholder="Describe the item..."
+                  placeholder="Describe the item and any helpful details..."
                   required><?= escape($item["description"]) ?></textarea>
 
     </div>
 
+
+    <!-- Public contact information -->
+
     <div class="mb-4">
 
         <label for="contact_info" class="form-label">
-            Contact information
+            How can someone contact you?
         </label>
 
         <input type="text"
@@ -175,14 +203,18 @@
 
         <div class="form-text">
 
-            This information will be publicly visible.
-            Only provide contact details you are comfortable sharing.
+            Your contact information will be publicly visible
+            while this post is active. Only share information
+            you are comfortable making public.
 
         </div>
 
     </div>
 
-    <div class="d-flex gap-2">
+
+    <!-- Form actions -->
+
+    <div class="d-flex flex-wrap gap-2">
 
         <button type="submit" class="btn btn-primary">
             <?= escape($buttonText) ?>
@@ -190,7 +222,9 @@
 
         <a href="my-posts.php"
            class="btn btn-outline-secondary">
+
             Cancel
+
         </a>
 
     </div>
