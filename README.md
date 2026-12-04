@@ -340,30 +340,7 @@ users are SJSU students.
 Password recovery depends on the hosting
 server's outgoing email configuration.
 
-## GitHub Workflow
 
-The project uses the following branches:
-
-- main
-- authentication
-- reports
-- interface
-
-Before making changes:
-
-1. Fetch the latest updates.
-2. Update the local main branch.
-3. Switch to the appropriate feature branch.
-4. Incorporate necessary main branch changes.
-
-After completing changes:
-
-1. Save the files.
-2. Test the application.
-3. Review the changed files.
-4. Write a descriptive commit message.
-5. Commit and push changes.
-6. Create a pull request when appropriate.
 
 ## Team Contributions
 
