@@ -177,10 +177,6 @@ Each post belongs to one registered user.
 ## Project Structure
 
     CampusFinders/
-    ├── docs/
-    │   ├── testing.md
-    │   ├── contributions.md
-    │   └── resources.md
     ├── images/
     │   ├── README.md
     │   └── sjsu-logo.png
