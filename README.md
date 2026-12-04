@@ -392,14 +392,5 @@ Deployment requires:
 - An authorized outgoing email service
 - HTTPS configuration
 
-The server must have its own config.php file.
 
-Do not expose private configuration files,
-Git history, SQL files, or development
-documentation through the public website.
 
-## Project Status
-
-Implementation prepared.
-
-Functional testing and deployment are pending.
